@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💧 حاسبة احتياج المياه اليومي</title>
+    <!-- تضمين مكتبة Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4; /* لون خلفية فاتح مستوحى من اللوجو */
+        }
+        .container {
+            max-width: 500px;
+            background-color: #fff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            border: 1px solid #d1d5db; /* Border to match the aesthetic */
+        }
+        .logo-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .logo {
+            width: 150px;
+            height: auto;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="container mx-auto">
+        <div class="logo-container">
+            <img src="https://i.postimg.cc/9FV6FvX8/food-rx-logo.png" alt="Food RX Logo" class="logo">
+        </div>
+        <h2 class="text-3xl font-bold text-center text-[#166534] mb-6">💧 حاسبة احتياج المياه اليومي</h2>
+
+        <!-- العمر -->
+        <label for="ageGroup" class="block mb-2 text-sm font-medium text-gray-700">الفئة العمرية:</label>
+        <select id="ageGroup" onchange="toggleChildOptions()" class="w-full p-2.5 mb-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-green-500 focus:border-green-500">
+            <option value="adult">بالغ</option>
+            <option value="child">طفل</option>
+        </select>
+
+        <!-- الوزن -->
+        <label for="weight" class="block mb-2 text-sm font-medium text-gray-700">الوزن (كجم):</label>
+        <input type="number" id="weight" step="0.1" required class="w-full p-2.5 mb-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-green-500 focus:border-green-500">
+
+        <!-- الطول -->
+        <label for="height" class="block mb-2 text-sm font-medium text-gray-700">الطول (سم):</label>
+        <input type="number" id="height" step="0.1" required class="w-full p-2.5 mb-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-green-500 focus:border-green-500">
+
+        <!-- الجنس (للبغاليين) -->
+        <div id="genderDiv">
+            <label for="gender" class="block mb-2 text-sm font-medium text-gray-700">الجنس (للبالغين):</label>
+            <select id="gender" class="w-full p-2.5 mb-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-green-500 focus:border-green-500">
+                <option value="male">ذكر</option>
+                <option value="female">أنثى</option>
+            </select>
+        </div>
+
+        <!-- حالة الطفل -->
+        <div id="childStatusDiv" class="hidden">
+            <label for="childStatus" class="block mb-2 text-sm font-medium text-gray-700">حالة الطفل:</label>
+            <select id="childStatus" class="w-full p-2.5 mb-4 text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-green-500 focus:border-green-500">
+                <option value="normal">عادي</option>
+                <option value="obese">وزن زائد / سمنة</option>
+            </select>
+        </div>
+
+        <button onclick="calculateWater()" class="w-full px-5 py-2.5 text-sm font-medium text-center text-white bg-[#166534] rounded-lg hover:bg-[#15803d] focus:ring-4 focus:outline-none focus:ring-[#6ee7b7] transition duration-300">
+            احسب
+        </button>
+
+        <div id="result" class="mt-6 text-center text-lg font-semibold text-[#16a34a]"></div>
+    </div>
+
+    <script>
+        function toggleChildOptions() {
+            const ageGroup = document.getElementById('ageGroup').value;
+            const genderDiv = document.getElementById('genderDiv');
+            const childStatusDiv = document.getElementById('childStatusDiv');
+            
+            if (ageGroup === 'adult') {
+                genderDiv.classList.remove('hidden');
+                childStatusDiv.classList.add('hidden');
+            } else {
+                genderDiv.classList.add('hidden');
+                childStatusDiv.classList.remove('hidden');
+            }
+        }
+
+        function calculateIBW(height, gender) {
+            if (gender === "male") {
+                return 50 + 0.9 * (height - 152);
+            } else {
+                return 45.5 + 0.9 * (height - 152);
+            }
+        }
+
+        function calculateWater() {
+            let ageGroup = document.getElementById('ageGroup').value;
+            let weight = parseFloat(document.getElementById('weight').value);
+            let height = parseFloat(document.getElementById('height').value);
+            let finalWeight;
+            
+            if (isNaN(weight) || isNaN(height)) {
+                document.getElementById('result').innerHTML = "الرجاء إدخال الوزن والطول.";
+                document.getElementById('result').classList.remove('text-[#16a34a]');
+                document.getElementById('result').classList.add('text-red-600');
+                return;
+            } else {
+                 document.getElementById('result').classList.add('text-[#16a34a]');
+                 document.getElementById('result').classList.remove('text-red-600');
+            }
+
+            if (ageGroup === "adult") {
+                let gender = document.getElementById('gender').value;
+                let bmi = weight / Math.pow(height/100, 2);
+
+                if (bmi < 30) {
+                    finalWeight = weight; // الوزن الفعلي
+                } else {
+                    let ibw = calculateIBW(height, gender);
+                    finalWeight = ibw + 0.25 * (weight - ibw); // الوزن المعدل
+                }
+            } else {
+                let childStatus = document.getElementById('childStatus').value;
+                if (childStatus === "normal") {
+                    finalWeight = weight; // الوزن الفعلي
+                } else {
+                    // طفل بدين → استخدم الوزن المثالي (IBW)
+                    let gender = "male"; // قيمة افتراضية للطفل
+                    if (document.getElementById('gender') && document.getElementById('gender').value) {
+                         gender = document.getElementById('gender').value;
+                    }
+                    finalWeight = calculateIBW(height, gender);
+                }
+            }
+
+            // طريقة Holliday–Segar لحساب احتياج المياه
+            let water;
+            if (finalWeight <= 10) {
+                water = finalWeight * 100;
+            } else if (finalWeight <= 20) {
+                water = 1000 + (finalWeight - 10) * 50;
+            } else {
+                water = 1500 + (finalWeight - 20) * 20;
+            }
+
+            document.getElementById('result').innerHTML = "احتياجك اليومي من الماء: " + water.toFixed(0) + " مل";
+        }
+    </script>
+</body>
+</html>
